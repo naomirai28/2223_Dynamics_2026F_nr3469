@@ -1,0 +1,25 @@
+# Model inputs, SI. Lengths in model/build.py are in mm for CAD.
+# All design values here are illustrative, independent of any team data.
+geometry:
+  arm_span: 0.300
+  uprights: 0.170
+  lower_eye: 0.205
+  top_eye_x: 0.045
+  top_eye_y: 0.320
+  axle_offset: 0.110
+  tire_radius: 0.228
+suspension:
+  gravity: 9.81
+  coil_rate: 70000.0      # N/m along the shock
+  damper: 2050.0          # N s/m along the shock
+  tire_rate: 180000.0     # N/m, incremental about static ride height
+run:
+  free_release: 0.012     # body lifted, wheel at equilibrium, both at rest
+  bump_height: 0.014
+  bump_length: 1.8
+  speed: 12.0
+  test_speeds: [6.0, 12.0, 18.0]  # m/s
+  sweep: [3, 20]  # integer m/s, inclusive
+  onset: 0.20
+  duration: 2.50
+  dt: 0.0005
