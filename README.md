@@ -8,7 +8,7 @@ Over the same 14 mm bump, the chassis rose **19.19 mm at 6 m/s** and **11.61 mm 
 
 The animation shows a 12 m/s pass at one-sixth speed. The teal pad applies the road height under the tire. It represents the road passing beneath a stationary test rig. Neither time trace has been shifted to align its peaks.
 
-[Short report](report/report.pdf) · [STEP assembly](model/FSAE_Corner.step) · [Dimensioned drawing](model/Corner_drawing.pdf) · [SOLIDWORKS files and instructions](model/SolidWorks/) · [Run the simulation](#reproduce-the-study) · [AI disclosure](report/AI.md)
+[Short report](report/report.pdf) · [STEP assembly](model/FSAE_Corner.step) · [Dimensioned drawing](model/Corner_drawing.pdf) · [SOLIDWORKS files and instructions](model/SolidWorks/) · [Run the simulation](#reproduce-the-study) · [AI disclosure](report/AI.md) · [Original Git history](report/README.md#original-git-history)
 
 ## What changes with speed?
 
@@ -54,14 +54,14 @@ The inertial frame has its origin at the lower inboard pivot at equilibrium. X p
 
 The independent coordinates are chassis heave $s$ and relative vertical travel $d$. Wheel rise is $u=s+d$. With arm length $L=0.300$ m, $p=\sqrt{L^2-d^2}$, $\theta=\arcsin(d/L)$ and $\omega=\dot d/p$. Both frames use the rotation $R_z(\theta)$. The upper arm pivots are 170 mm above the lower ones.
 
-$$
+```math
 \mathbf v_P=(0,\dot s,0),\quad \mathbf a_P=(0,\ddot s,0)
-$$
+```
 
-$$
+```math
 \mathbf v_B=\left(-\frac{d\dot d}{p},\dot s+\dot d,0\right),\quad
 \mathbf a_B=\left(-\frac{d\ddot d}{p}-\frac{L^2\dot d^2}{p^3},\ddot s+\ddot d,0\right)
-$$
+```
 
 ![Point motion and inward swing at 12 m/s](figures/points.png)
 
@@ -99,36 +99,36 @@ Each $\mathbf P_i$ acts on arm $i$ at its inboard pin. Each $\mathbf H_i$ acts o
 
 The lower eye lies at fraction $h=205/300$ along the lower arm. Relative to P, the top eye is at $(a,b)=(0.045,0.320)$ m. Write $x$ for additional compression and $\lambda$ for the shock motion ratio.
 
-$$
+```math
 \ell=\sqrt{(hp-a)^2+(b-hd)^2},\qquad x=\ell(0)-\ell,\qquad
 \lambda=\frac{dx}{dd}=\frac{h(b-ad/p)}{\ell}
-$$
+```
 
 Let $m_s,m_u$ be the chassis and wheel masses. Each arm has mass $m_i$, centre distance $x_i$ along the arm, and pivot inertia $I_{i,Ozz}$. Define four quantities to collect the inertia terms.
 
-$$
+```math
 A=m_s+m_u+\sum_i m_i,\qquad B=m_u+\sum_i m_i x_i/L
-$$
+```
 
-$$
+```math
 J=m_u L^2+\sum_i I_{i,Ozz},\qquad D=J/p^2
-$$
+```
 
 Here $A=68.98449$ kg, $B=9.42883$ kg, $J=0.835240$ kg·m² and $D(0)=9.28044$ kg. The scalar $B$ in the equations is an inertia coefficient. Point B is the physical outboard pin.
 
 The spring rate is $k=70000$ N/m, damper coefficient $c=2050$ N·s/m, tire rate $k_t=180000$ N/m and $g=9.81$ m/s². With $\lambda_0=0.61119$, the spring preload $F_0=(A-B)g/\lambda_0=955.90$ N balances gravity. For road height $r$,
 
-$$
+```math
 F=F_0+kx+c\lambda\dot d,\qquad Q=k_t(r-s-d),\qquad N=Ag+Q .
-$$
+```
 
 ### Newton–Euler derivation
 
 Sum all vertical forces. Pin and shock forces cancel. The centre of arm $i$ rises by $s+x_i d/L$, giving $A\ddot s+B\ddot d=N-Ag$. For the second equation, take moments of each arm about its translating inboard pin. The pin acceleration contributes $m_i x_i\cos\theta\,\ddot s$. Project the upright translation along the arm tangent and multiply by $L$ so the outboard reactions cancel.
 
-$$
+```math
 J\ddot\theta+Bp\ddot s=p(N-Bg-F\lambda).
-$$
+```
 
 Since $\ddot\theta=\ddot d/p+d\dot d^2/p^3$, dividing by $p$ gives the second row below. The tests recompute the projected force and moment balances at each output time using centre-of-mass accelerations.
 
@@ -136,18 +136,18 @@ Since $\ddot\theta=\ddot d/p+d\dot d^2/p^3$, dividing by $p$ gives the second ro
 
 The kinetic energy includes horizontal wheel motion and rotation of both arms. Express the tire energy about its loaded equilibrium, and include the linear preload and gravitational terms in the potential.
 
-$$
+```math
 T=\tfrac12 A\dot s^2+B\dot s\dot d+\tfrac12 D\dot d^2
-$$
+```
 
-$$
+```math
 V=\tfrac12 k_t(s+d-r)^2+F_0 x+\tfrac12 kx^2-(A-B)gd,\qquad
 \mathcal R=\tfrac12 c\lambda^2\dot d^2 .
-$$
+```
 
 Apply Lagrange’s equations to $T-V$ with dissipation $\mathcal R$. Differentiating $D$ gives $D'/2=Dd/p^2$, and differentiating $x$ gives $\lambda$. Both methods yield the same system.
 
-$$
+```math
 \begin{bmatrix} A&B\\ B&D\end{bmatrix}
 \begin{bmatrix}\ddot s\\ \ddot d\end{bmatrix}
 =
@@ -155,7 +155,7 @@ $$
  Q \\
  Q+(A-B)g-F\lambda-Dd\dot d^2/p^2
 \end{bmatrix}.
-$$
+```
 
 The state is $y=(s,d,v,w)$, with $v=\dot s$, $w=\dot d$ and $\dot y=(v,w,\ddot s,\ddot d)$. The [solver](src/dynamics.py) solves this two-by-two system at each evaluation using the determinant $AD-B^2$.
 
@@ -177,18 +177,18 @@ The free chassis trajectory spirals inward as the damper removes energy. Under r
 
 With the damper removed, the free system exchanges kinetic and potential energy while the total stays at 1.90647 J to a relative span of $1.43\times10^{-9}$. With damping, the free response decays. A moving road can add energy, so the forced check uses the balance below. At 12 m/s the largest absolute residual is 0.000101 J for 8.874 J of net road work.
 
-$$
+```math
 E(t)-E(0)+\int_0^t c\lambda^2\dot d^2\,dt-\int_0^t Q\dot r\,dt=0,\qquad E=T+V
-$$
+```
 
 ## Linear model and validation
 
 At equilibrium, $k_w=k\lambda_0^2+F_0\lambda'_0=26873.10$ N/m and $c_w=c\lambda_0^2=765.79$ N·s/m. Here $\lambda'_0=(\lambda_0^2-ha/L)/\ell(0)$. Evaluate the mass matrix at zero travel, with
 
-$$
+```math
 K=\begin{bmatrix}k_t&k_t\\ k_t&k_t+k_w\end{bmatrix},
 \qquad C=\begin{bmatrix}0&0\\0&c_w\end{bmatrix}.
-$$
+```
 
 ![Comparison of nonlinear and linear chassis motion and fixed-hub peak decay](figures/validation.png)
 
@@ -199,7 +199,7 @@ The 12 m/s chassis curves differ by at most **0.216 mm** because the arm rotatio
 | Natural angular frequency | 21.2686 rad/s | 21.2684 rad/s |
 | Damping ratio | 0.30304 | 0.30304 |
 
-With $m_*=A-2B+D(0)$, use $\omega_n=\sqrt{k_w/m_*}$ and $\zeta=c_w/(2m_*\omega_n)$. The first three positive peaks are 10.000, 1.356 and 0.184 mm, 0.310 s apart. Thus $\delta=\ln(x_0/x_2)/2$, $\zeta=\delta/\sqrt{4\pi^2+\delta^2}$ and $\omega_n=2\pi/(T_d\sqrt{1-\zeta^2})$. The fixed-hub frequency belongs to the constrained check.
+With $m_{\mathrm{eff}}=A-2B+D(0)$, use $\omega_n=\sqrt{k_w/m_{\mathrm{eff}}}$ and $\zeta=c_w/(2m_{\mathrm{eff}}\omega_n)$. The first three positive peaks are 10.000, 1.356 and 0.184 mm, 0.310 s apart. Thus $\delta=\ln(x_0/x_2)/2$, $\zeta=\delta/\sqrt{4\pi^2+\delta^2}$ and $\omega_n=2\pi/(T_d\sqrt{1-\zeta^2})$. The fixed-hub frequency belongs to the constrained check.
 
 **Scope.** At the fastest reported speed, 20 m/s, the minimum tire load is 70 N. Higher-speed exploratory runs eventually predict negative load, outside this continuous-contact model. A next step would be a one-sided contact law and measured spring, damper and tire curves. The numerical checks establish consistency within the model. No track measurements were available.
 
