@@ -1,0 +1,7 @@
+# Only needed to rebuild the STEP geometry and the mesh from source.
+cadquery==2.7.0
+PyYAML>=6,<7
+
+# Optional drawing export from the STEP assembly
+ezdxf==1.4.5
+reportlab>=4,<5
