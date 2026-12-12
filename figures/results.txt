@@ -1,0 +1,19 @@
+A = 68.98448815 kg, B = 9.42882894 kg, D0 = 9.28044395 kg, J = 0.83523996 kg m^2
+Preload = 955.904363 N, tire static load = 676.737829 N
+l0 = 0.35777088 m, ratio = 0.61119191, kw = 26873.104316 N/m, cw = 765.788889 Ns/m
+Undamped natural frequencies (Hz) eigenvalues [ 3.15223383 23.80244073], time histories [ 3.15223383 23.80244073]
+Fixed hub mass = 59.4072742 kg
+Fixed hub wn (rad/s) formula 21.2686099, peaks 21.2684290
+Fixed hub damping ratio formula 0.30304026, peaks 0.30304026
+Free E0 = 1.90647130 J, undamped relative span = 1.43e-09
+Free damped energy after 2.5 s = 2.68842e-11 J
+Maximum nonlinear vs linear chassis difference at 12 m/s = 0.216460 mm
+Reference max absolute balance error = 0.000101233 J, net input = 8.8742258 J
+Reference maximum inward B shift = 0.266239 mm
+Smallest tire normal load across all speed trials = 70.2064 N
+Maximum absolute work residual across speed trials = 0.000392725 J
+
+speed_m_s,crossing_s,peak_body_mm,peak_abs_acc_m_s2,peak_abs_travel_mm,min_load_N,t_peak_body_s,compression_mm,extension_signed_mm,net_road_work_J,max_abs_work_residual_J
+6,0.3,19.19416,4.77823,9.320295,375.4313,0.3995,7.505525,-9.320295,4.422288,3.34717e-05
+12,0.15,15.35961,7.915956,12.63615,210.9848,0.327,7.915369,-12.63615,8.874226,0.0001012331
+18,0.1,11.60955,9.284033,11.07181,125.3681,0.295,10.25951,-11.07181,11.98859,0.0002802225
