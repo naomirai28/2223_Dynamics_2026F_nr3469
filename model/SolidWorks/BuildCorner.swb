@@ -1,0 +1,114 @@
+' SOLIDWORKS desktop. Run in the folder that contains manifest.csv and solids.
+' All component coordinates already reference the same design origin.
+Option Explicit
+Private Function BlockPart(ByVal sw As Object) As Object
+    Dim doc As Object, plane As Object, feat As Object, edges As Variant
+    Dim template As String
+    template = sw.GetUserPreferenceStringValue(8) ' swDefaultTemplatePart
+    Set doc = sw.NewDocument(template, 0, 0#, 0#)
+    If doc Is Nothing Then Err.Raise 513, , "Set a default part template."
+    Set plane = doc.FirstFeature
+    Do While Not plane Is Nothing
+        If plane.GetTypeName2 = "RefPlane" Then Exit Do
+        Set plane = plane.GetNextFeature
+    Loop
+    If plane Is Nothing Then Err.Raise 514, , "Front plane missing."
+    If Not plane.Select2(False, 0) Then Err.Raise 515, , "Select front plane failed."
+    doc.SketchManager.InsertSketch True
+    edges = doc.SketchManager.CreateCornerRectangle(-0.245, -0.035, 0#, -0.045, 0.305, 0#)
+    ' Two blind directions of 155 mm give the 310 mm full width.
+    Set feat = doc.FeatureManager.FeatureExtrusion2(False, False, False, 0, 0, _
+        0.155, 0.155, False, False, False, False, 0#, 0#, False, False, _
+        False, False, True, True, True, 0, 0#, False)
+    If feat Is Nothing Then Err.Raise 516, , "Ballast extrusion failed."
+    feat.Name = "Equivalent_mass_200x340x310mm"
+    Set BlockPart = doc
+End Function
+
+Private Sub Paint(ByVal doc As Object, ByVal fields As Variant)
+    Dim appearance As Variant
+    appearance = doc.MaterialPropertyValues
+    If IsArray(appearance) Then
+        appearance(0) = CDbl(fields(1)) / 255#
+        appearance(1) = CDbl(fields(2)) / 255#
+        appearance(2) = CDbl(fields(3)) / 255#
+        doc.MaterialPropertyValues = appearance
+    End If
+End Sub
+
+Sub main()
+    On Error GoTo Failed
+    Dim sw As Object, doc As Object, stepData As Object, assy As Object
+    Dim source As String, dest As String, row As String, fields As Variant
+    Dim key As String, file As String, pth As String, tmpl As String
+    Dim names(0 To 71) As String, trans(0 To 1151) As Double
+    Dim vNames As Variant, vTrans As Variant, comps As Variant
+    Dim i As Long, j As Long, e As Long, warn As Long, handle As Integer
+    Dim ok As Boolean, isOpen As Boolean
+    Set sw = Application.SldWorks
+    source = sw.GetCurrentMacroPathFolder
+    If Right$(source, 1) <> "\" Then source = source & "\"
+    If Dir$(source & "manifest.csv") = "" Then Err.Raise 518, , "Run beside manifest.csv."
+    dest = source & "Native_" & Format$(Now, "yyyymmdd_hhnnss")
+    MkDir dest
+    dest = dest & "\"
+    handle = FreeFile
+    Open source & "manifest.csv" For Input As #handle
+    isOpen = True
+    For i = 0 To 71
+        Line Input #handle, row
+        fields = Split(row, ",")
+        key = fields(0)
+        e = 0
+        warn = 0
+        If i = 0 Then
+            Set doc = BlockPart(sw)
+        Else
+            file = source & "solids\" & key & ".step"
+            If Dir$(file) = "" Then Err.Raise 519, , "Missing " & file
+            Set stepData = sw.GetImportFileData(file)
+            Set doc = sw.LoadFile4(file, "r", stepData, e)
+        End If
+        If doc Is Nothing Then Err.Raise 520, , "Import failed. Error " & e
+        If doc.GetType <> 1 Then Err.Raise 521, , "Import as a solid part."
+        Call Paint(doc, fields)
+        doc.ClearSelection2 True
+        names(i) = dest & key & ".SLDPRT"
+        ok = doc.Extension.SaveAs(names(i), 0, 1, Nothing, e, warn)
+        If Not ok Then Err.Raise 522, , "SaveAs part error " & e
+        sw.CloseDoc doc.GetTitle
+        Set doc = Nothing
+        ' Identity rotation, translation zero, unit scale.
+        For j = 0 To 2
+            trans(i * 16 + j * 4) = 1#
+        Next j
+        trans(i * 16 + 12) = 1#
+    Next i
+    Close #handle
+    isOpen = False
+    key = "FSAE_Corner"
+    tmpl = sw.GetUserPreferenceStringValue(9) ' swDefaultTemplateAssembly
+    Set assy = sw.NewDocument(tmpl, 0, 0#, 0#)
+    If assy Is Nothing Then Err.Raise 523, , "Set a default assembly template."
+    vNames = names
+    vTrans = trans
+    comps = assy.AddComponents(vNames, vTrans)
+    If assy.GetComponentCount(True) <> 72 Then Err.Raise 524, , "Check component count."
+    assy.ClearSelection2 True
+    For i = LBound(comps) To UBound(comps)
+        If comps(i).Select4(False, Nothing, False) Then assy.FixComponent
+    Next i
+    assy.ClearSelection2 True
+    assy.ForceRebuild3 False
+    assy.ShowNamedView2 "*Isometric", 7
+    assy.ViewZoomtofit2
+    pth = dest & key & ".SLDASM"
+    ok = assy.Extension.SaveAs(pth, 0, 1, Nothing, e, warn)
+    If Not ok Then Err.Raise 525, , "SaveAs assembly error " & e
+    MsgBox "Created 72 parts and " & pth, 64
+    Exit Sub
+Failed:
+    MsgBox "Stopped at " & key & ". " & Err.Description & vbCrLf & _
+        "Check the instructions in model/SolidWorks/README.md.", 48
+    If isOpen Then Close #handle
+End Sub
